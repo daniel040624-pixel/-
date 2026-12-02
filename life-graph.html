@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 인생 그래프</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 다정한 자기성찰 — 지도 위에 내 길을 그리는 느낌
+   IDEA: 측량 지도. 지나온 길은 실선 경로, 가고 싶은 길은 점선 항로, 현재는 "지금 여기" 핀
+   PICTURE: 나이×만족도 등고선 지도 위 인생 곡선, 클릭하면 사건 상세
+   COLOUR and TYPE: 바다 #bfe3ee, 땅 #fbfbf2, 등고선 갈색, 경로 마젠타 / Gowun Batang 제목 + Noto Sans KR
+   LAYOUT: 상단 지도 전체 폭, 아래 4단계(과거→자산→미래→현재) 탭 패널 */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303c);--ink:light-dark(#13242e,#e6efe9);
+--soft:light-dark(#5a6a70,#93a7ac);--brown:light-dark(#a8551b,#d58a4f);--route:light-dark(#d6127e,#ff5fb0);
+--card:light-dark(#ffffff,#132630);--line:light-dark(#d9d6c4,#24414d);--fut:light-dark(#0b6e8a,#5cc8e6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4.6vw,48px)/1.1 "Gowun Batang",serif;margin:0 0 6px;text-wrap:balance}
+h2{font:700 24px/1.2 "Gowun Batang",serif;margin:0 0 4px}
+.lead{color:var(--soft);margin:0;max-width:66ch}
+.map{background:var(--sea);border-radius:18px;margin-top:20px;padding:10px;position:relative}
+.fig{position:relative;min-height:400px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);padding:6px 10px 2px}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--route);vertical-align:middle;margin-right:6px}
+.legend i.f{border-top:3px dashed var(--fut)}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;max-width:260px;box-shadow:0 6px 20px #0002;display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.tabs button{flex:1 1 150px;min-height:56px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font:600 15px "Noto Sans KR",sans-serif;cursor:pointer;text-align:left;padding:8px 14px}
+.tabs button small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button[aria-selected=true] small{color:inherit;opacity:.75}
+.pane{display:none}.pane.on{display:block}
+.q{background:var(--card);border-left:4px solid var(--brown);border-radius:0 10px 10px 0;padding:10px 14px;margin:12px 0 16px;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;position:relative}
+.item b{display:block;padding-right:70px}.item .meta{color:var(--soft);font-size:14px}
+.item p{margin:6px 0 0;font-size:15px}
+.item .acts{position:absolute;top:8px;right:8px;display:flex;gap:2px}
+.item .acts button{border:0;background:none;color:var(--soft);cursor:pointer;min-width:32px;min-height:32px;border-radius:6px;font-size:14px}
+.item .acts button:hover{background:var(--sea)}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:14px;margin-top:14px}
+form .w{grid-column:1/-1}
+label{font-size:13px;color:var(--soft);display:block}
+input,select,textarea{width:100%;font:16px "Noto Sans KR",sans-serif;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:64px;resize:vertical}
+input[type=range]{padding:0;accent-color:var(--route)}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+.btn{min-height:44px;border:0;border-radius:10px;background:var(--route);color:#fff;font:600 15px "Noto Sans KR",sans-serif;padding:0 18px;cursor:pointer}
+.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cat{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--sea);color:var(--ink);margin-right:4px}
+.hz{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.hz>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.hz h3{margin:0 0 6px;font-size:16px}.hz ul{margin:0;padding-left:18px;font-size:15px}
+.hz li label{display:inline;color:var(--ink);font-size:15px}.hz li input{width:auto;min-height:0;margin-right:6px}
+.done{text-decoration:line-through;color:var(--soft)!important}
+.empty{color:var(--soft);font-size:15px;padding:10px 0}
+.note{font-size:13px;color:var(--soft);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;display:none}
+@media(prefers-reduced-motion:no-preference){#path{transition:stroke-dashoffset 1.4s ease}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0"><div class="wrap">
+<h1>내 인생 그래프</h1>
+<p class="lead">과거를 돌아보며 배우고, 내가 가진 것을 확인하고, 되고 싶은 미래를 그린 뒤, 그 미래에서 거꾸로 걸어와 오늘 할 일을 정합니다.</p>
+<div class="map">
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="나이에 따른 만족도 인생 그래프"></svg><div class="tip" id="tip"></div></div>
+<div class="legend"><span><i></i>지나온 길 (과거)</span><span><i class="f"></i>그리는 길 (미래)</span><span>● 위 = 좋았던 때 · 아래 = 힘들었던 때</span></div>
+</div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="row" style="margin-bottom:14px">
+<label for="age" style="font-size:15px;color:var(--ink)">현재 나이</label>
+<input id="age" type="number" min="1" max="100" style="width:90px">
+<span style="flex:1"></span>
+<button class="btn g" id="copy">전체 내용 복사</button>
+<button class="btn g" id="reset">예시 지우고 새로 시작</button>
+</div>
+
+<div class="tabs" role="tablist">
+<button role="tab" data-t="past" aria-selected="true">1. 과거 돌아보기<small>사건과 배운 점</small></button>
+<button role="tab" data-t="have" aria-selected="false">2. 내가 가진 것<small>강점 · 경험 · 사람 · 자원</small></button>
+<button role="tab" data-t="fut" aria-selected="false">3. 미래 그리기<small>되고 싶은 나의 장면들</small></button>
+<button role="tab" data-t="now" aria-selected="false">4. 다시 현재로<small>거꾸로 계획하기</small></button>
+</div>
+
+<section class="pane on" id="p-past">
+<h2>과거 돌아보기</h2>
+<div class="q">질문: 가장 행복했던 순간과 가장 힘들었던 순간은 언제였나요? 그 일에서 무엇을 배웠고, 지금의 나에게 어떤 흔적을 남겼나요?</div>
+<div class="grid" id="l-past"></div>
+<form id="f-past">
+<div><label for="pa">나이</label><input id="pa" type="number" min="0" max="100" required></div>
+<div><label for="ps">만족도 <span id="psv">0</span></label><input id="ps" type="range" min="-5" max="5" value="0"></div>
+<div class="w"><label for="pt">사건</label><input id="pt" required placeholder="예: 첫 아르바이트"></div>
+<div class="w"><label for="pl">배운 점</label><textarea id="pl" placeholder="이 경험이 나에게 가르쳐 준 것"></textarea></div>
+<div class="w row"><button class="btn">사건 추가</button></div>
+</form>
+</section>
+
+<section class="pane" id="p-have">
+<h2>내가 가진 것</h2>
+<div class="q">질문: 과거의 경험이 남긴 강점은 무엇인가요? 나를 도와줄 사람, 내가 가진 기술과 자원, 지키고 싶은 가치는?</div>
+<div class="grid" id="l-have"></div>
+<form id="f-have">
+<div><label for="hc">분류</label><select id="hc"><option>강점</option><option>기술·지식</option><option>사람</option><option>자원</option><option>가치관</option></select></div>
+<div class="w"><label for="ht">내용</label><input id="ht" required placeholder="예: 끝까지 해내는 끈기"></div>
+<div class="w"><label for="hf">어디서 왔나요 (근거가 된 경험)</label><input id="hf" placeholder="예: 고3 수험 생활"></div>
+<div class="w row"><button class="btn">추가</button></div>
+</form>
+</section>
+
+<section class="pane" id="p-fut">
+<h2>미래 그리기</h2>
+<div class="q">질문: 10년 뒤, 20년 뒤 나는 어디서 누구와 무엇을 하고 있나요? 그때의 나는 어떤 사람이라고 소개되고 있나요?</div>
+<div class="grid" id="l-fut"></div>
+<form id="f-fut">
+<div><label for="fa">나이</label><input id="fa" type="number" min="1" max="120" required></div>
+<div><label for="fs">기대 만족도 <span id="fsv">3</span></label><input id="fs" type="range" min="-5" max="5" value="3"></div>
+<div class="w"><label for="ft">되고 싶은 모습</label><input id="ft" required placeholder="예: 내 이름으로 된 서비스를 운영하는 개발자"></div>
+<div class="w"><label for="fd">구체적인 장면</label><textarea id="fd" placeholder="그날 아침 나는 어디에서 무엇을 하고 있나요?"></textarea></div>
+<div class="w row"><button class="btn">미래 장면 추가</button></div>
+</form>
+</section>
+
+<section class="pane" id="p-now">
+<h2>다시 현재로</h2>
+<div class="q">미래의 장면에서 거꾸로 걸어옵니다. 그 모습이 되려면 5년 뒤엔? 1년 뒤엔? 이번 달엔? 그래서 이번 주 내가 할 일은?</div>
+<div id="l-now"></div>
+<form id="f-now">
+<div><label for="ng">어떤 미래를 위해</label><select id="ng"></select></div>
+<div><label for="nh">언제까지</label><select id="nh"><option>5년 안에</option><option>1년 안에</option><option>이번 달</option><option>이번 주</option></select></div>
+<div class="w"><label for="nt">할 일</label><input id="nt" required placeholder="예: 매일 30분 코딩 공부"></div>
+<div class="w row"><button class="btn">할 일 추가</button></div>
+</form>
+</section>
+<p class="note" id="sn">처음 보이는 내용은 예시입니다. "예시 지우고 새로 시작"을 누르면 내 이야기로 채울 수 있어요. 입력한 내용은 이 브라우저에만 저장되니, 보관하려면 "전체 내용 복사"로 따로 저장하세요.</p>
+</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='lifegraph-v1';
+const SAMPLE={age:22,sample:true,
+past:[{a:7,s:3,t:'초등학교 입학, 친구들과 뛰어놀던 시절',l:'사람들과 어울릴 때 에너지가 생긴다'},
+{a:13,s:-2,t:'전학으로 친구를 잃음',l:'낯선 환경에서도 먼저 다가가는 법을 익혔다'},
+{a:16,s:2,t:'동아리에서 첫 프로젝트 완성',l:'무언가를 만들어 낼 때 가장 몰입한다'},
+{a:18,s:-4,t:'입시 스트레스와 슬럼프',l:'혼자 버티기보다 도움을 요청해도 괜찮다'},
+{a:20,s:3,t:'대학 입학, 새로운 공부 시작',l:'선택지가 넓어지면 내가 원하는 걸 더 잘 알게 된다'},
+{a:22,s:1,t:'진로 고민과 첫 인턴 지원',l:'불안은 준비가 부족하다는 신호일 뿐, 실패가 아니다'}],
+have:[{c:'강점',t:'끝까지 해내는 끈기',f:'입시 슬럼프를 넘긴 경험'},{c:'강점',t:'낯선 사람에게 먼저 다가가는 힘',f:'전학 경험'},
+{c:'기술·지식',t:'기초 프로그래밍과 프로젝트 경험',f:'동아리 활동'},{c:'사람',t:'힘들 때 이야기를 들어주는 친구와 가족',f:'입시 시기'},
+{c:'가치관',t:'만드는 사람이 되고 싶다',f:'첫 프로젝트의 몰입감'}],
+fut:[{a:27,s:3,t:'원하는 분야에서 일하는 3년차 실무자',d:'아침에 팀과 회의를 하고, 내가 만든 기능을 사용자가 쓰는 걸 본다'},
+{a:35,s:4,t:'내 이름으로 된 일을 이끄는 사람',d:'작은 팀을 꾸려 사람들에게 필요한 서비스를 만든다'},
+{a:45,s:5,t:'후배를 키우고 나누는 사람',d:'내가 겪은 길을 강연과 멘토링으로 나눈다'}],
+now:[{g:0,h:'5년 안에',t:'관심 분야에서 인턴 2회 이상 경험',d:false},{g:0,h:'1년 안에',t:'포트폴리오 프로젝트 2개 완성',d:false},
+{g:0,h:'이번 달',t:'관심 분야 현직자 1명에게 이야기 듣기',d:false},{g:0,h:'이번 주',t:'매일 30분 공부 시간 확보하기',d:true},
+{g:1,h:'1년 안에',t:'함께 만들 동료를 찾을 수 있는 모임 참여',d:false}]};
+let D;
+try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.past)D=JSON.parse(JSON.stringify(SAMPLE));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',1800)};
+const H=['5년 안에','1년 안에','이번 달','이번 주'];
+
+const s=$('s'),tip=$('tip');
+const draw=()=>{
+const W=s.clientWidth,Hh=s.clientHeight;if(!W)return;
+const past=[...D.past].sort((a,b)=>a.a-b.a),fut=[...D.fut].sort((a,b)=>a.a-b.a);
+const ages=[0,D.age,...past.map(p=>p.a),...fut.map(p=>p.a)];
+const x0=0,x1=Math.max(D.age+10,...ages)+2;
+const m={l:W<520?30:44,r:16,t:22,b:34};
+const X=a=>m.l+(a-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>m.t+(5-v)/10*(Hh-m.t-m.b);
+const curve=pts=>{if(pts.length<2)return'';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i],k=(c-a)/2;d+=` C${a+k},${b} ${c-k},${e} ${c},${e}`}return d};
+let g='';
+// land above zero, contour bands
+g+=`<rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${Y(0)-m.t}" fill="var(--bg)" rx="6"/>`;
+for(let v=1;v<=4;v++)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--brown)" stroke-opacity=".22" stroke-dasharray="2 5"/><line x1="${m.l}" x2="${W-m.r}" y1="${Y(-v)}" y2="${Y(-v)}" stroke="var(--ink)" stroke-opacity=".12" stroke-dasharray="2 5"/>`;
+g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--brown)" stroke-width="1.5"/>`;
+[5,0,-5].forEach(v=>g+=`<text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--soft)">${v>0?'+'+v:v}</text>`);
+const step=(x1-x0)>60?10:5;
+for(let a=0;a<=x1;a+=step)g+=`<text x="${X(a)}" y="${Hh-12}" text-anchor="middle" font-size="12" fill="var(--soft)">${a}${W<520?'':'세'}</text>`;
+// present
+const lastP=past.length?past[past.length-1]:null;
+const nowV=lastP&&lastP.a<=D.age?lastP.s:0;
+const pp=past.filter(p=>p.a<=D.age).map(p=>[X(p.a),Y(p.s)]);
+if(!lastP||lastP.a<D.age)pp.push([X(D.age),Y(nowV)]);
+const fp=[[X(D.age),Y(nowV)],...fut.filter(f=>f.a>D.age).map(f=>[X(f.a),Y(f.s)])];
+g+=`<rect x="${X(D.age)}" y="${m.t}" width="${W-m.r-X(D.age)}" height="${Hh-m.t-m.b}" fill="var(--fut)" fill-opacity=".06"/>`;
+g+=`<path d="${curve(fp)}" fill="none" stroke="var(--fut)" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>`;
+g+=`<path id="path" d="${curve(pp)}" fill="none" stroke="var(--route)" stroke-width="3.5" stroke-linecap="round"/>`;
+g+=`<line x1="${X(D.age)}" x2="${X(D.age)}" y1="${m.t}" y2="${Hh-m.b}" stroke="var(--ink)" stroke-opacity=".35"/>`;
+const nx=X(D.age),ny=Y(nowV);
+g+=`<g transform="translate(${nx},${ny})"><path d="M0,0 C-9,-12 -11,-18 -11,-23 a11,11 0 1 1 22,0 C11,-18 9,-12 0,0Z" fill="var(--ink)"/><circle cy="-23" r="4.5" fill="var(--bg)"/></g>`;
+g+=`<text x="${nx+6}" y="${Hh-m.b-8}" text-anchor="start" font-size="13" font-weight="800" fill="var(--ink)">지금 여기</text>`;
+past.forEach((p,i)=>g+=`<circle data-k="past" data-i="${D.past.indexOf(p)}" cx="${X(p.a)}" cy="${Y(p.s)}" r="7" fill="var(--route)" stroke="var(--bg)" stroke-width="2.5" style="cursor:pointer"/>`);
+fut.forEach(f=>g+=`<circle data-k="fut" data-i="${D.fut.indexOf(f)}" cx="${X(f.a)}" cy="${Y(f.s)}" r="7" fill="var(--bg)" stroke="var(--fut)" stroke-width="3" style="cursor:pointer"/>`);
+const an=x=>x>W-90?'end':x<m.l+50?'start':'middle';
+if(W>=640){past.filter(p=>p.a!==D.age).forEach(p=>{const up=p.s>=0;g+=`<text x="${X(p.a)}" y="${Y(p.s)+(up?-14:22)}" text-anchor="${an(X(p.a))}" font-size="12" fill="var(--ink)" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(p.t.length>12?p.t.slice(0,12)+'…':p.t)}</text>`});
+fut.forEach(f=>g+=`<text x="${X(f.a)}" y="${Y(f.s)+22}" text-anchor="${an(X(f.a))}" font-size="12" fill="var(--fut)" paint-order="stroke" stroke="var(--sea)" stroke-width="4">${esc(f.t.length>12?f.t.slice(0,12)+'…':f.t)}</text>`)}
+s.innerHTML=g;
+const p=$('path');if(p&&!draw.done){const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;requestAnimationFrame(()=>requestAnimationFrame(()=>p.style.strokeDashoffset=0));draw.done=1}
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+s.addEventListener('pointermove',e=>{const c=e.target.closest('circle');if(!c){tip.style.display='none';return}
+const it=D[c.dataset.k][c.dataset.i];const r=$('fig').getBoundingClientRect();
+tip.innerHTML=`<b>${esc(it.a)}세 · ${esc(it.t)}</b><br>${esc(c.dataset.k==='past'?it.l:it.d)}`;
+tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+12,r.width-270)+'px';tip.style.top=(e.clientY-r.top+12)+'px'});
+s.addEventListener('pointerleave',()=>tip.style.display='none');
+s.addEventListener('click',e=>{const c=e.target.closest('circle');if(c)show(c.dataset.k)});
+
+const acts=(k,i)=>`<div class="acts"><button data-ed="${k}:${i}" aria-label="수정">수정</button><button data-del="${k}:${i}" aria-label="삭제">✕</button></div>`;
+const render=()=>{
+$('age').value=D.age;
+const P=D.past.map((p,i)=>[p,i]).sort((a,b)=>a[0].a-b[0].a);
+$('l-past').innerHTML=P.length?P.map(([p,i])=>`<div class="item">${acts('past',i)}<b>${esc(p.t)}</b><span class="meta">${esc(p.a)}세 · 만족도 ${p.s>0?'+':''}${esc(p.s)}</span>${p.l?`<p>배운 점: ${esc(p.l)}</p>`:''}</div>`).join(''):'<div class="empty">아직 사건이 없어요. 가장 먼저 떠오르는 기억부터 적어 보세요.</div>';
+$('l-have').innerHTML=D.have.length?D.have.map((h,i)=>`<div class="item">${acts('have',i)}<b><span class="cat">${esc(h.c)}</span>${esc(h.t)}</b>${h.f?`<span class="meta">근거: ${esc(h.f)}</span>`:''}</div>`).join(''):'<div class="empty">과거 탭의 "배운 점"을 다시 읽으면 강점이 보여요.</div>';
+const F=D.fut.map((f,i)=>[f,i]).sort((a,b)=>a[0].a-b[0].a);
+$('l-fut').innerHTML=F.length?F.map(([f,i])=>`<div class="item">${acts('fut',i)}<b>${esc(f.t)}</b><span class="meta">${esc(f.a)}세 · ${f.a-D.age>0?esc(f.a-D.age)+'년 뒤':'지금'}</span>${f.d?`<p>${esc(f.d)}</p>`:''}</div>`).join(''):'<div class="empty">되고 싶은 모습을 하나만 적어도 충분해요.</div>';
+$('ng').innerHTML=D.fut.map((f,i)=>`<option value="${i}">${esc(f.a)}세 · ${esc(f.t)}</option>`).join('')||'<option value="">먼저 미래 장면을 추가하세요</option>';
+$('l-now').innerHTML=D.fut.length?F.map(([f,gi])=>{const ts=D.now.map((n,i)=>[n,i]).filter(([n])=>n.g==gi);
+return `<div class="item" style="margin-bottom:12px"><b>${esc(f.a)}세 · ${esc(f.t)}</b><div class="hz" style="margin-top:10px">${H.map(h=>{const l=ts.filter(([n])=>n.h===h);
+return `<div><h3>${h}</h3>${l.length?`<ul>${l.map(([n,i])=>`<li><label><input type="checkbox" data-ck="${i}" ${n.d?'checked':''}><span class="${n.d?'done':''}">${esc(n.t)}</span></label> <button class="btn g" style="min-height:28px;padding:0 6px;font-size:12px" data-del="now:${i}" aria-label="삭제">✕</button></li>`).join('')}</ul>`:'<div class="empty" style="padding:0">아직 없음</div>'}</div>`}).join('')}</div></div>`}).join(''):'<div class="empty">3단계에서 미래 장면을 먼저 그려 주세요.</div>';
+$('sn').style.display=D.sample?'block':'none';
+draw();
+};
+const show=t=>{document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='p-'+t))};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+const commit=()=>{save();render()};
+$('ps').oninput=e=>$('psv').textContent=e.target.value;$('fs').oninput=e=>$('fsv').textContent=e.target.value;
+let edit=null;
+const forms={
+past:{f:'f-past',get:()=>({a:+$('pa').value,s:+$('ps').value,t:$('pt').value.trim(),l:$('pl').value.trim()}),set:p=>{$('pa').value=p.a;$('ps').value=p.s;$('psv').textContent=p.s;$('pt').value=p.t;$('pl').value=p.l}},
+have:{f:'f-have',get:()=>({c:$('hc').value,t:$('ht').value.trim(),f:$('hf').value.trim()}),set:h=>{$('hc').value=h.c;$('ht').value=h.t;$('hf').value=h.f}},
+fut:{f:'f-fut',get:()=>({a:+$('fa').value,s:+$('fs').value,t:$('ft').value.trim(),d:$('fd').value.trim()}),set:f=>{$('fa').value=f.a;$('fs').value=f.s;$('fsv').textContent=f.s;$('ft').value=f.t;$('fd').value=f.d}}};
+Object.entries(forms).forEach(([k,o])=>$(o.f).addEventListener('submit',e=>{e.preventDefault();const v=o.get();
+if(edit&&edit[0]===k){D[k][edit[1]]=v;edit=null;$(o.f).querySelector('.btn').textContent=$(o.f).querySelector('.btn').dataset.lab}else D[k].push(v);
+e.target.reset();$('psv').textContent=0;$('fsv').textContent=3;$('fs').value=3;commit()}));
+document.querySelectorAll('form .btn').forEach(b=>b.dataset.lab=b.textContent);
+$('f-now').addEventListener('submit',e=>{e.preventDefault();if($('ng').value==='')return toast('미래 장면을 먼저 추가하세요');D.now.push({g:+$('ng').value,h:$('nh').value,t:$('nt').value.trim(),d:false});$('nt').value='';commit()});
+let undo=null;
+document.body.addEventListener('click',e=>{
+const d=e.target.closest('[data-del]');if(d){const[k,i]=d.dataset.del.split(':');undo=JSON.stringify(D);
+if(k==='fut'){D.now=D.now.filter(n=>n.g!=i).map(n=>({...n,g:n.g>i?n.g-1:n.g}))}D[k].splice(+i,1);commit();toastU();return}
+const ed=e.target.closest('[data-ed]');if(ed){const[k,i]=ed.dataset.ed.split(':');edit=[k,+i];forms[k].set(D[k][i]);const f=$(forms[k].f);f.querySelector('.btn').textContent='수정 저장';f.scrollIntoView({behavior:'smooth',block:'center'});f.querySelector('input:not([type=range]),select').focus({preventScroll:true})}});
+const toastU=()=>{const t=$('toast');t.innerHTML='삭제했어요 <button class="btn" style="min-height:32px;margin-left:8px" id="un">되돌리기</button>';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4000);
+$('un').onclick=()=>{D=JSON.parse(undo);commit();t.style.display='none'}};
+document.body.addEventListener('change',e=>{if(e.target.dataset.ck!==undefined){D.now[e.target.dataset.ck].d=e.target.checked;commit()}});
+$('age').addEventListener('change',e=>{const v=+e.target.value;if(v>0){D.age=v;commit()}});
+let armed=false;
+$('reset').onclick=e=>{if(!armed){armed=true;e.target.textContent='한 번 더 누르면 모두 지워요';setTimeout(()=>{armed=false;e.target.textContent='예시 지우고 새로 시작'},3000);return}
+D={age:D.age,sample:false,past:[],have:[],fut:[],now:[]};armed=false;e.target.textContent='예시 지우고 새로 시작';draw.done=0;commit();toast('새 지도를 펼쳤어요')};
+document.querySelectorAll('form').forEach(f=>f.addEventListener('input',()=>{if(D.sample){D.sample=false;save();$('sn').style.display='none'}},{once:true}));
+$('copy').onclick=async()=>{
+const L=['# 내 인생 그래프',`현재 나이: ${D.age}세`,'','## 1. 과거 돌아보기',...[...D.past].sort((a,b)=>a.a-b.a).map(p=>`- ${p.a}세 (${p.s>0?'+':''}${p.s}) ${p.t}${p.l?' → 배운 점: '+p.l:''}`),
+'','## 2. 내가 가진 것',...D.have.map(h=>`- [${h.c}] ${h.t}${h.f?' (근거: '+h.f+')':''}`),
+'','## 3. 미래 그리기',...[...D.fut].sort((a,b)=>a.a-b.a).map(f=>`- ${f.a}세 (${f.s>0?'+':''}${f.s}) ${f.t}${f.d?' — '+f.d:''}`),
+'','## 4. 다시 현재로',...D.fut.flatMap((f,gi)=>[`### ${f.a}세 · ${f.t}`,...H.flatMap(h=>D.now.filter(n=>n.g==gi&&n.h===h).map(n=>`- [${n.d?'x':' '}] ${h}: ${n.t}`))])];
+try{await navigator.clipboard.writeText(L.join('\n'));toast('복사했어요. 메모장에 붙여 넣어 보관하세요')}catch(err){toast('복사가 막혀 있어요')}};
+render();
+}
+</script>
+</body>
+</html>
