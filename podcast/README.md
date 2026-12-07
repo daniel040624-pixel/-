@@ -10,7 +10,7 @@
 전략 문서:
 - [`strategy/growth-playbook.md`](strategy/growth-playbook.md) — 구독자 0~100 / 100~1천 / 1천~1만 / 1만~10만 **시기별 방법론**
 - [`strategy/brand-guide.md`](strategy/brand-guide.md) — 정체성, **2개 트랙(A 채널의 메시지 · B 시청자가 원하는 메시지)**, **2개 형식(혼자 · 대화)**, 톤앤매너, 주간 리듬
-- [`plan/calendar.csv`](plan/calendar.csv) — **첫 30일 촬영 계획** (2026-10-19 시작, 엑셀로 열어 수정 가능)
+- [`plan/calendar.csv`](plan/calendar.csv) — **첫 30일 촬영 계획** (2026-12-07 월요일 시작, 엑셀로 열어 수정 가능 · 다시 만들기: `python plan/build_first_month.py 2026-12-14`)
 
 ---
 
@@ -26,7 +26,7 @@ studio today ─▶ 휴대폰으로 찍기 ─▶ inbox/에 넣기 ─▶ 공백
 
 ```bash
 python -m studio today                 # 오늘 찍을 카드: 형식, 첫 마디(훅), 말할 것 3개, 마무리 질문, 파일명
-# → 찍은 영상을 inbox/2026-10-19_solo_short.mp4 처럼 넣기 (watch 가 켜져 있으면 끝)
+# → 찍은 영상을 inbox/2026-12-08_solo_short.mp4 처럼 넣기 (watch 가 켜져 있으면 끝)
 ```
 
 직접 실행하고 싶다면:
@@ -35,7 +35,7 @@ python -m studio today                 # 오늘 찍을 카드: 형식, 첫 마�
 python -m studio cut 영상.mp4              # 편집만 (daily/<날짜-이름>/ 에 결과)
 python -m studio cut 영상.mp4 --schedule   # 편집 + 다음 빈 시간으로 예약
 python -m studio cut 영상.mp4 --now        # 편집 + 즉시 공개
-python -m studio publish daily/<폴더> --at 2026-10-20T19:00   # 원하는 시각으로 예약
+python -m studio publish daily/<폴더> --at 2026-12-09T19:00   # 원하는 시각으로 예약
 python -m studio status                    # 편집·예약·공개 현황
 ```
 
@@ -65,7 +65,7 @@ python -m studio status                    # 편집·예약·공개 현황
 | 4단계 1만~10만 | 매일 19:00 | 월·수·금 20:00 | 12:10, 16:30 |
 
 - `watch` 가 6시간마다 내 채널 구독자 수를 확인해 단계(시간표)를 자동으로 바꿉니다. 수동 확인: `python -m studio stage`
-- 몰아 찍기: 파일명에 날짜를 붙이면(`2026-10-22_solo_short.mp4`) 그날 계획과 연결되고 그날 시간에 예약됩니다
+- 몰아 찍기: 파일명에 날짜를 붙이면(`2026-12-10_solo_short.mp4`) 그날 계획과 연결되고 그날 시간에 예약됩니다
 - 롱폼의 클립은 원본 공개 **이후** 빈 시간에 예약되고, 설명란 첫 줄에 원본 링크가 자동으로 들어갑니다
 - 쇼츠마다 `*_caption.txt` 가 생겨 인스타 릴스·틱톡에 그대로 붙여 올릴 수 있습니다
 

@@ -122,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("item", type=Path, help="daily/<날짜-이름> 폴더")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--now", action="store_true", help="즉시 공개 업로드")
-    g.add_argument("--at", help="지정 시각 예약 (예: 2026-10-20T19:00)")
+    g.add_argument("--at", help="지정 시각 예약 (예: 2026-12-09T19:00)")
 
     p = sub.add_parser("watch", help="inbox/ 감시: 영상을 넣기만 하면 편집→업로드 자동")
     p.add_argument("--mode", choices=["auto", "now", "none"], default="auto",

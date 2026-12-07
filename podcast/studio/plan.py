@@ -49,7 +49,7 @@ def entries_on(day: date) -> list[dict]:
 
 
 def entry_for(cfg: dict, src: Path) -> dict | None:
-    """영상 파일 → 계획표의 해당 날짜·형식 항목 (파일명에 2026-10-19 같은 날짜가 있으면 그 날짜)."""
+    """영상 파일 → 계획표의 해당 날짜·형식 항목 (파일명에 2026-12-08 같은 날짜가 있으면 그 날짜)."""
     m = re.search(r"(\d{4})-?(\d{2})-?(\d{2})", src.stem)
     day = date(int(m[1]), int(m[2]), int(m[3])) if m else today(cfg)
     rows = entries_on(day)

@@ -1,6 +1,6 @@
 """첫 30일 촬영 계획(plan/calendar.csv)을 만드는 스크립트. 이후 계획은 `python -m studio plan` 이 이어서 만듭니다.
 
-실행: python plan/build_first_month.py   (기존 calendar.csv 를 덮어씁니다)
+실행: python plan/build_first_month.py [시작일 YYYY-MM-DD]   (기본: 이번 주 월요일, 기존 calendar.csv 를 덮어씁니다)
 """
 import sys
 from datetime import date, timedelta
@@ -9,7 +9,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from studio.plan import WEEKDAYS, save  # noqa: E402
 
-START = date(2026, 10, 19)  # 월요일 시작
+def _start() -> date:
+    """주간 리듬(토=대화 쇼츠, 일=롱폼)을 지키려고 항상 월요일에 시작한다."""
+    d = date.fromisoformat(sys.argv[1]) if len(sys.argv) > 1 else date.today()
+    return d - timedelta(days=d.weekday())
+
+
 
 # (트랙, 형식, 길이, 주제 기둥, 주제, 첫 마디(훅), [말할 것 3개], 마무리 질문, 제목, 해시태그)
 DAYS = [
@@ -118,9 +123,10 @@ DAYS = [
 
 
 def main() -> None:
+    start = _start()
     rows = []
     for i, (tr, fm, kd, pil, topic, hook, pts, cq, title, tags) in enumerate(DAYS):
-        d = START + timedelta(days=i)
+        d = start + timedelta(days=i)
         rows.append({"date": d.isoformat(), "weekday": WEEKDAYS[d.weekday()], "track": tr, "format": fm,
                      "kind": kd, "pillar": pil, "topic": topic, "hook": hook, "points": "|".join(pts),
                      "closing_question": cq, "title": title, "hashtags": tags, "status": "계획"})
