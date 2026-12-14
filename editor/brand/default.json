@@ -1,0 +1,115 @@
+{
+  "id": "brand_repo_default",
+  "name": "내 브랜드",
+  "palette": [
+    "#FF5A36",
+    "#FFD23F",
+    "#111111",
+    "#FFFFFF",
+    "#2EC4B6"
+  ],
+  "canvas": {
+    "aspect": "9:16",
+    "fps": 30,
+    "fit": "cover",
+    "background": "#0E0E10"
+  },
+  "grade": {
+    "brightness": 1.03,
+    "contrast": 1.08,
+    "saturation": 1.1,
+    "warmth": 0.1,
+    "vignette": 0.22
+  },
+  "captions": {
+    "enabled": true,
+    "font": "Pretendard",
+    "weight": 800,
+    "size": 6.2,
+    "color": "#FFFFFF",
+    "highlight": "#FFD23F",
+    "strokeColor": "#000000",
+    "strokeWidth": 14,
+    "box": false,
+    "boxColor": "#000000",
+    "boxOpacity": 0.55,
+    "y": 70,
+    "maxChars": 14,
+    "maxLines": 2,
+    "animation": "pop",
+    "shadow": true,
+    "keywords": ""
+  },
+  "hook": {
+    "enabled": true,
+    "duration": 3,
+    "font": "Pretendard",
+    "weight": 900,
+    "size": 7.4,
+    "color": "#111111",
+    "highlight": "#FF5A36",
+    "bg": "#FFD23F",
+    "y": 15,
+    "animation": "slide"
+  },
+  "logo": {
+    "image": "",
+    "position": "top-right",
+    "size": 14,
+    "opacity": 0.9,
+    "margin": 4
+  },
+  "progress": {
+    "enabled": true,
+    "color": "#FFD23F",
+    "height": 0.7,
+    "position": "bottom"
+  },
+  "intro": {
+    "enabled": false,
+    "duration": 1.2,
+    "text": "",
+    "bg": "#FF5A36",
+    "color": "#FFFFFF",
+    "showLogo": true
+  },
+  "outro": {
+    "enabled": true,
+    "duration": 2,
+    "text": "팔로우하고 다음 영상도 보기",
+    "bg": "#111111",
+    "color": "#FFFFFF",
+    "showLogo": true
+  },
+  "cut": {
+    "silenceCut": true,
+    "thresholdMode": "auto",
+    "thresholdDb": -40,
+    "minSilence": 0.35,
+    "padding": 0.1,
+    "minClip": 0.35,
+    "punchZoom": true,
+    "zoomAmount": 1.12,
+    "speed": 1
+  },
+  "audio": {
+    "normalize": true,
+    "targetDb": -18,
+    "compressor": true,
+    "bgmAssetId": "",
+    "bgmName": "",
+    "bgmVolume": 0.15,
+    "duck": true,
+    "duckLevel": 0.35,
+    "fadeOut": 1.5
+  },
+  "autoCaptions": {
+    "enabled": true,
+    "model": "onnx-community/whisper-base",
+    "language": "korean"
+  },
+  "export": {
+    "bitrate": 12
+  },
+  "fonts": []
+}

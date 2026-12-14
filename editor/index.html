@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>브랜드 영상 편집기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="logo-mark"><span class="dot"></span>BRAND CUT</div>
+    <input id="projectName" class="project-name" spellcheck="false" title="프로젝트 이름 (내보낼 파일 이름)">
+    <span class="brand-chip" title="현재 적용 중인 브랜드">브랜드 · <b id="brandName"></b></span>
+    <span id="busy" class="busy"></span>
+    <div class="spacer"></div>
+    <select id="aspectSelect" title="이 프로젝트의 화면 비율">
+      <option value="">비율: 브랜드 기본</option>
+      <option value="9:16">9:16 릴스/쇼츠</option>
+      <option value="4:5">4:5 피드</option>
+      <option value="1:1">1:1 정사각</option>
+      <option value="16:9">16:9 유튜브</option>
+    </select>
+    <button id="undoBtn" class="ghost" title="실행취소 (Ctrl/⌘+Z)">↶</button>
+    <button id="redoBtn" class="ghost" title="다시실행 (Ctrl/⌘+Shift+Z)">↷</button>
+    <button id="newBtn" class="ghost">새 프로젝트</button>
+    <button id="exportBtn" class="primary">내보내기</button>
+  </header>
+
+  <aside class="sidebar">
+    <nav class="tabs">
+      <button data-tab="auto">자동편집</button>
+      <button data-tab="media">미디어</button>
+      <button data-tab="captions">자막</button>
+      <button data-tab="brand">브랜드</button>
+    </nav>
+    <div id="panel" class="panel"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="preview-wrap"><canvas id="preview" width="640" height="1138"></canvas></div>
+    <div class="transport">
+      <button id="startBtn" class="ghost" title="처음으로 (Home)">⏮</button>
+      <button id="prevCutBtn" class="ghost" title="이전 컷">⇤</button>
+      <button id="playBtn" class="play" title="재생/정지 (Space)">▶</button>
+      <button id="nextCutBtn" class="ghost" title="다음 컷">⇥</button>
+      <span id="timecode" class="timecode">00:00.00 / 00:00.00</span>
+    </div>
+  </main>
+
+  <aside id="inspector" class="inspector"></aside>
+
+  <section id="timeline" class="timeline"></section>
+</div>
+<datalist id="brandPalette"></datalist>
+<div class="drop-overlay">여기에 놓으면 영상을 가져옵니다</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
