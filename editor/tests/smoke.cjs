@@ -101,6 +101,13 @@ const check = (name, ok, detail = '') => {
     } catch {
       /* ffprobe 없으면 생략 */
     }
+    const snapped = await page.evaluate(async () => {
+      const { chunksToCaptions } = await import('./js/captions.js');
+      const chunks = [{ timestamp: [0, 7], text: '안녕하세요. 오늘은 편집기를 소개합니다.' }, { timestamp: [7, 14], text: '감사합니다.' }];
+      return chunksToCaptions(chunks, 'm', { maxChars: 14, maxLines: 2 }, 17, [{ s: 1.5, e: 7.4 }, { s: 8.8, e: 15.8 }]);
+    });
+    check('자막 시간을 말소리 구간에 맞춤', snapped[0].s === 1.5 && snapped[snapped.length - 1].e === 15.8,
+      snapped.map((c) => `${c.s.toFixed(1)}-${c.e.toFixed(1)}`).join(' '));
     check('페이지 오류 없음', errors.length === 0, errors.join(' | '));
   } catch (err) {
     check('예외 없이 완료', false, err.message);
