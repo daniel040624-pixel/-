@@ -2,6 +2,7 @@
 import { getPcm, runtime } from '../media.js';
 import { transcribe } from '../transcribe.js';
 import { chunksToCaptions } from '../captions.js';
+import { speechSegments } from '../analysis.js';
 
 export default {
   id: 'captions',
@@ -25,7 +26,11 @@ export default {
           else if (d && d.progress != null) ctx.status(`모델 다운로드 ${Math.round(d.progress)}% · ${d.file || ''}`);
         },
       });
-      const caps = chunksToCaptions(chunks, id, brand.captions, m.duration);
+      // 자막 시작·끝을 실제 말소리 구간에 맞춤 (Whisper 시간은 몇 초 단위로 거칢)
+      let speech = speechSegments(runtime.analysis.get(id), { ...brand.cut, padding: 0.05, minClip: 0 });
+      // 말소리 구간을 못 찾아 영상 전체가 한 덩어리로 나오면 맞출 정보가 없으므로 Whisper 시간을 그대로 씀
+      if (speech && speech.length === 1 && speech[0].e - speech[0].s > 0.9 * m.duration) speech = null;
+      const caps = chunksToCaptions(chunks, id, brand.captions, m.duration, speech);
       ctx.apply('자동 자막', (p) => {
         p.captions = p.captions.filter((c) => c.mediaId !== id).concat(caps);
       });
